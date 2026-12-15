@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Row — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(1100px 520px at 18% -10%, #175263 0%, transparent 60%),
+      radial-gradient(900px 500px at 88% -12%, #5a2340 0%, transparent 55%),
+      linear-gradient(180deg, #0a2531 0%, #07161f 100%);
+    color: #ffe9bd; overflow: hidden;
+    display: grid; grid-template-rows: 62px 1fr 46px; height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; gap: 10px; padding: 6px 14px 4px;
+  }
+  .brand { min-width: 300px; }
+  .brand h1 {
+    font-family: Georgia, "Times New Roman", serif; font-size: 27px; letter-spacing: 2.5px;
+    color: #ffd98a; text-shadow: 0 2px 0 #7a3b12, 0 0 22px rgba(255,170,60,.45); line-height: 1;
+    white-space: nowrap;
+  }
+  .brand p { font-size: 11px; letter-spacing: 3.4px; color: #8fd8d2; margin-top: 3px; white-space: nowrap; }
+  .chips { display: flex; gap: 8px; margin-left: auto; align-items: stretch; }
+  .chip {
+    background: linear-gradient(180deg, rgba(16,58,72,.92), rgba(8,34,45,.94));
+    border: 1.5px solid #c9963c; border-radius: 13px; padding: 4px 13px 5px; text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255,220,150,.35), 0 3px 8px rgba(0,0,0,.45); min-width: 86px;
+  }
+  .chip small { display: block; font-size: 9.5px; letter-spacing: 2px; color: #8fd8d2; font-weight: 700; }
+  .chip b { font-size: 21px; color: #fff3d6; line-height: 1.12; font-variant-numeric: tabular-nums; }
+  .chip.hot { border-color: #ffb84d; background: linear-gradient(180deg, #7a3b12, #572a0d); }
+  .chip.hot b { color: #ffe08a; }
+  .chip.low b { color: #ff8a7a; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 13px; border: 1.5px solid #e8b45a;
+    background: linear-gradient(180deg, #f2b950, #d98a26); color: #3d1e05; font-weight: 800;
+    padding: 5px 15px; font-size: 14.5px; line-height: 1.15;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 3px 8px rgba(0,0,0,.45);
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: translateY(1px); }
+  button small { display: block; font-size: 10px; font-weight: 700; opacity: .75; }
+  button.ghost {
+    background: linear-gradient(180deg, rgba(16,58,72,.92), rgba(8,34,45,.94)); color: #ffe9bd;
+  }
+  main { display: flex; gap: 10px; padding: 2px 12px 4px; min-height: 0; }
+  .panel {
+    position: relative; flex: 1 1 0; min-width: 0; border-radius: 16px; overflow: hidden;
+    border: 3px solid #d9a441; box-shadow: 0 10px 28px rgba(0,0,0,.6), inset 0 0 0 2px rgba(60,30,5,.8);
+    background: #123;
+  }
+  .panel canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .tag {
+    position: absolute; top: 9px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none;
+    background: rgba(5,24,32,.78); border: 1px solid rgba(255,205,120,.75); color: #ffe2a3;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 2.6px; padding: 4px 14px; border-radius: 999px;
+    white-space: nowrap; text-shadow: 0 1px 2px #000;
+  }
+  .lens {
+    position: absolute; width: 190px; height: 190px; border-radius: 50%; z-index: 4; pointer-events: none;
+    border: 4px solid #e8b45a; box-shadow: 0 12px 30px rgba(0,0,0,.65); display: none; overflow: hidden;
+    background: #123;
+  }
+  .lens canvas { width: 100%; height: 100%; }
+  .overlay {
+    position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center;
+    background: radial-gradient(closest-side, rgba(10,30,40,.42), rgba(5,16,22,.78));
+  }
+  .overlay.show { display: flex; }
+  .card {
+    text-align: center; background: linear-gradient(180deg, rgba(24,64,78,.96), rgba(10,36,48,.97));
+    border: 2.5px solid #e8b45a; border-radius: 22px; padding: 26px 44px 22px; max-width: 520px;
+    box-shadow: 0 22px 50px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,230,170,.4);
+  }
+  .card .stars { font-size: 34px; color: #ffd35e; letter-spacing: 8px; text-shadow: 0 0 18px rgba(255,190,60,.8); }
+  .card h2 { font-family: Georgia, serif; font-size: 36px; color: #ffe2a3; margin: 4px 0 6px; letter-spacing: 1px; }
+  .card p { color: #cfeee9; font-size: 15.5px; line-height: 1.45; }
+  .card .row { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+  footer {
+    display: flex; align-items: center; gap: 12px; padding: 2px 14px 8px;
+  }
+  .tabs { display: flex; gap: 6px; }
+  .tab {
+    width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 14px;
+    background: linear-gradient(180deg, #14505f, #0b3542); color: #cfeee9; border: 1.5px solid #4d8b96;
+    position: relative;
+  }
+  .tab.on { background: linear-gradient(180deg, #f6c65c, #dd942c); color: #3d1e05; border-color: #ffe2a3; }
+  .tab.done::after {
+    content: "✓"; position: absolute; right: -3px; top: -6px; width: 15px; height: 15px; font-size: 10px;
+    background: #37b06a; color: #fff; border-radius: 50%; line-height: 15px; border: 1.5px solid #dff5e4;
+  }
+  #sceneName { font-family: Georgia, serif; font-size: 16.5px; color: #ffd98a; letter-spacing: .6px; white-space: nowrap; }
+  #message { color: #d8f2ec; font-size: 14.5px; flex: 1; text-align: center; text-shadow: 0 1px 3px #000; }
+  .keys { font-size: 11px; color: #7fb8b2; letter-spacing: .4px; white-space: nowrap; }
+  #testout { position: fixed; inset: auto 8px 8px auto; z-index: 9; background: #04141b; color: #9fe8b0;
+    font: 12px monospace; padding: 10px; border: 1px solid #37b06a; display: none; white-space: pre-wrap; }
+  @media (max-width: 980px) { .brand { min-width: 0; } .brand h1 { font-size: 20px; } .chip { min-width: 64px; } .keys { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>🏮 LANTERN ROW</h1>
+    <p>SPOT THE DIFFERENCE · THE NIGHT MARKET TWINS</p>
+  </div>
+  <div class="chips">
+    <div class="chip hot"><small>REMAINING</small><b id="hudRemain">6</b></div>
+    <div class="chip"><small>FOUND</small><b id="hudFound">3 / 9</b></div>
+    <div class="chip" id="chipTime"><small>TIME</small><b id="hudTime">1:27</b></div>
+    <div class="chip"><small>SCORE</small><b id="hudScore">1450</b></div>
+    <div class="chip"><small>COMBO</small><b id="hudCombo">×3</b></div>
+    <div class="chip"><small>MISTAKES</small><b id="hudMiss">♥♥♥</b></div>
+    <button id="btnHint" title="Hint (H)">💡 Hint<small id="hintLeft">3 left · −200</small></button>
+    <button id="btnRestart" class="ghost" title="Restart scene (R)">↻ Restart<small>R</small></button>
+  </div>
+</header>
+
+<main>
+  <section class="panel" id="panelA">
+    <div class="tag">✦ ORIGINAL ✦</div>
+    <canvas id="cvA" width="620" height="672"></canvas>
+    <div class="lens" id="lensA"><canvas width="380" height="380"></canvas></div>
+  </section>
+  <section class="panel" id="panelB">
+    <div class="tag">✦ THE TWIN — CLICK A DIFFERENCE ✦</div>
+    <canvas id="cvB" width="620" height="672"></canvas>
+    <div class="lens" id="lensB"><canvas width="380" height="380"></canvas></div>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <div class="stars" id="ovStars">★★★</div>
+        <h2 id="ovTitle">Stall Cleared!</h2>
+        <p id="ovText">Every difference found.</p>
+        <div class="row">
+          <button id="ovNext">Next Stall →</button>
+          <button id="ovAgain" class="ghost">↻ Play Again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <nav class="tabs" id="tabs" aria-label="Scenes"></nav>
+  <div id="sceneName">1 · Lantern Noodle Stall</div>
+  <div id="message">Three found — six still hide among the lanterns.</div>
+  <div class="keys">Click either picture · H hint · L lens · Arrows + Enter · 1–6 stalls · M sound</div>
+</footer>
+<pre id="testout"></pre>
+<script src="game.js"></script>
+</body>
+</html>
